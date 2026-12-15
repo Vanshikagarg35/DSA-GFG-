@@ -1,29 +1,29 @@
 class Solution {
   public:
     bool isCycle(vector<vector<int>>& adj) {
-        int v = adj.size();
-        vector<int> visited(v, 0);
-        for (int i = 0; i < v; i++) {                      
-            if (!visited[i]) {
-                if (dfs(-1, adj, v, i, visited))          
-                    return 1;
-            }
+        int s = adj.size();
+        vector<int> visited(s, 0);
+        set<pair<int,int>> rastamark;                       // badla: list ki jagah set
+        for (int i = 0; i < s; i++) {
+            if (!visited[i] && dfs(rastamark, i, adj, visited))
+                return 1;
         }
         return 0;
     }
 
-    bool dfs(int parent, vector<vector<int>> &adj, int v, int node, vector<int> &visited) {   // 1. visited bheja
+    bool dfs(set<pair<int,int>> &rastamark, int node, vector<vector<int>> &adj, vector<int> &visited) {
         visited[node] = 1;
-        for (int i = 0; i < adj[node].size(); i++) {
-            if (parent == adj[node][i]) {
-                continue;
-            }
-            else if (visited[adj[node][i]]) {
-                return 1;
+        for (int j = 0; j < adj[node].size(); j++) {
+            int nb = adj[node][j];
+            pair<int,int> sadak = {min(node, nb), max(node, nb)};   // naya: sadak ka ek hi naam
+
+            if (!visited[nb]) {
+                rastamark.insert(sadak);
+                if (dfs(rastamark, nb, adj, visited)) return 1;
             }
             else {
-                if (dfs(node, adj, v, adj[node][i], visited)) 
-                    return 1;
+                if (rastamark.count(sadak)) continue;   // badla: loop ki jagah seedha check
+                return 1;
             }
         }
         return 0;
