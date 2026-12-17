@@ -1,29 +1,31 @@
 class Solution {
-  public:
+public:
     bool isCycle(vector<vector<int>>& adj) {
-        int s = adj.size();
-        vector<int> visited(s, 0);
-        set<pair<int,int>> rastamark;                       // badla: list ki jagah set
-        for (int i = 0; i < s; i++) {
-            if (!visited[i] && dfs(rastamark, i, adj, visited))
-                return 1;
-        }
-        return 0;
-    }
-
-    bool dfs(set<pair<int,int>> &rastamark, int node, vector<vector<int>> &adj, vector<int> &visited) {
-        visited[node] = 1;
-        for (int j = 0; j < adj[node].size(); j++) {
-            int nb = adj[node][j];
-            pair<int,int> sadak = {min(node, nb), max(node, nb)};   // naya: sadak ka ek hi naam
-
-            if (!visited[nb]) {
-                rastamark.insert(sadak);
-                if (dfs(rastamark, nb, adj, visited)) return 1;
-            }
-            else {
-                if (rastamark.count(sadak)) continue;   // badla: loop ki jagah seedha check
-                return 1;
+        int v = adj.size();
+        queue<int> q;
+        set<pair<int,int>> s;
+        vector<int> visited(v, 0);
+        for(int k=0; k<v; k++){
+            if(visited[k]) continue;
+            q.push(k);
+            visited[k] = 1;
+            while(!q.empty()){
+                int node = q.front();
+                q.pop();
+                for(int i=0; i<adj[node].size(); i++){
+                    if(!visited[adj[node][i]]){
+                        visited[adj[node][i]] = 1;
+                        s.insert({min(node, adj[node][i]), max(node, adj[node][i])});
+                        q.push(adj[node][i]);
+                    }
+                    else if(visited[adj[node][i]]){
+                        if(s.count({min(node, adj[node][i]), max(node, adj[node][i])}))
+                            continue;
+                        else{
+                            return 1;
+                        }
+                    }
+                }
             }
         }
         return 0;
